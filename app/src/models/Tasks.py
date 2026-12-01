@@ -1,0 +1,24 @@
+from pydantic import BaseModel, Field
+from datetime import date
+from uuid import UUID
+from typing import Literal
+
+
+class TaskCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=150)
+    description: str | None = None
+    due_date: date | None = None
+
+
+
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=150)
+    description: str | None = None
+    due_date: date | None = None
+    priority: str
+
+class TaskAssign(BaseModel):
+    username: str
+
+class TaskStatusUpdate(BaseModel):
+    status: Literal["todo", "in_progress", "completed"]

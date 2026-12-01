@@ -137,8 +137,9 @@ def getOrganizationMember(org_id, user_id):
                 (org_id, user_id)
             )
 
-            return cursor.fetchone()
-
+            result = cursor.fetchone()
+            return result
+        
 def getOrganizationMembers(org_id):
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:

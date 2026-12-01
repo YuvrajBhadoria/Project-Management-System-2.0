@@ -3,6 +3,7 @@ from src.models.Organization import Organization,OrganizationMemberCreate
 from src.models.Users import UserDetail
 from src.service import userService
 from slugify import slugify
+from fastapi import HTTPException
 
 def createOrganization(org: Organization,user_ID):
     return data.createOrganization(org,user_ID)
@@ -61,9 +62,14 @@ def getOrganizationMembers(org_id,current_user_id):
     return data.getOrganizationMembers(org_id)
 
 def getOrganizationMember(org_id, user_id):
-    return data.getOrganizationMember(org_id,user_id)
+    org = data.getOrganizationMember(org_id,user_id)
+    
+    if org is None:
+        raise HTTPException(status_code=404,
+                            detail="you are not a part of the organization")
+    
+    return org
 
-from fastapi import HTTPException
 
 def removeOrganizationMember(slug, user_id, current_user_id):
 
