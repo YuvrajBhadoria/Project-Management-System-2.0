@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends , Query
 from uuid import UUID
 from src.models.Tasks import (
     TaskCreate,
     TaskUpdate,
     TaskAssign,
-    TaskStatusUpdate
+    TaskStatusUpdate,
+    BulkTaskUpdate
 )
 from src.service import taskService
 from src.core.dependencies import get_current_user
@@ -33,13 +34,21 @@ def getProjectTasks(
     project_id: UUID,
     status: str | None = None,
     priority: str | None = None,
+    search: str | None = None,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
     current_user=Depends(get_current_user)
 ):
+    
     return taskService.getProjectTasks(
         project_id,
         current_user[0],
+        page,
+        limit,
+        search,
         status,
-        priority
+        priority,
+        
     )
 
 
@@ -107,5 +116,17 @@ def updateTaskStatus(
     return taskService.updateTaskStatus(
         task_id,
         status_update.status,
+        current_user[0]
+    )
+    
+@router.patch("/projects/{project_id}/tasks/bulk")
+def bulkUpdateTasks(
+    project_id: UUID,
+    updates: BulkTaskUpdate,
+    current_user=Depends(get_current_user)
+):
+    return taskService.bulkUpdateTasks(
+        project_id,
+        updates,
         current_user[0]
     )

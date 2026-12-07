@@ -37,7 +37,7 @@ def createTask(project_id, team_id, title, description, due_date, created_by):
 
             return cursor.fetchone()
 
-def getProjectTasks(project_id, status=None, priority=None):
+def getProjectTasks(project_id, status=None, priority=None, search=None):
 
     conditions = ["project_id = %s", "archived_at IS NULL"]
     values = [project_id]
@@ -49,6 +49,10 @@ def getProjectTasks(project_id, status=None, priority=None):
     if priority is not None:
         conditions.append("priority = %s")
         values.append(priority)
+    
+    if search is not None:
+        conditions.append("title ILIKE %s")
+        values.append(f"%{search}%")
 
     where_clause = " AND ".join(conditions)
 
@@ -175,3 +179,61 @@ def updateTaskStatus(task_id, status):
             )
 
             return cursor.fetchone()
+
+def bulkUpdateTasks(project_id, task_ids, update_fields):
+
+
+    allowed_fields = {
+        "status",
+        "priority",
+        "assigned_to",
+        "due_date"
+    }
+
+    set_clause = ", ".join(
+        f"{field} = %s"
+        for field in update_fields
+        if field in allowed_fields
+    )
+    
+
+    values = [
+        value for field, value in update_fields.items()
+        if field in allowed_fields
+    ]
+
+    values.extend([project_id, task_ids])
+
+    with pool.connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cursor:
+            
+            
+            cursor.execute(
+                f"""
+                UPDATE task_model
+                SET {set_clause},
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE project_id = %s
+                  AND id = ANY(%s)
+                RETURNING id
+                """,
+                tuple(values)
+            )
+
+            updated_tasks = cursor.fetchall()
+
+            updated_ids = {
+                task["id"] for task in updated_tasks
+            }
+
+            skipped_ids = [
+                task_id for task_id in task_ids
+                if task_id not in updated_ids
+            ]
+
+            return {
+                "updated_count": len(updated_tasks),
+                "updated_ids": list(updated_ids),
+                "skipped_count": len(skipped_ids),
+                "skipped_ids": skipped_ids
+            }

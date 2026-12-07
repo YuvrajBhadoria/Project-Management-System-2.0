@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import HTTPException
 from datetime import date
 
@@ -6,6 +8,8 @@ from src.data import projectData
 from src.data import userData
 from src.data import teamData
 from src.data import organizationData
+
+logger = logging.getLogger(__name__)
 
 
 def checkProjectAccess(project_id, user_id):
@@ -225,7 +229,6 @@ def updateTaskStatus(task_id, status, current_user_id):
             detail="You don't have permission to change this task's status"
         )
 
-    # Prevent completed -> todo
     if task["status"] == "completed" and status == "todo":
         raise HTTPException(
             status_code=400,
@@ -234,3 +237,38 @@ def updateTaskStatus(task_id, status, current_user_id):
 
     return taskData.updateTaskStatus(task_id, status)
 
+def bulkUpdateTasks(project_id, updates, current_user_id):
+
+    project, org_member = checkProjectAccess(
+        project_id,
+        current_user_id
+    )
+
+    if not updates.task_ids:
+        raise HTTPException(
+            status_code=400,
+            detail="No task IDs provided"
+        )
+
+    if len(set(updates.task_ids)) != len(updates.task_ids):
+        raise HTTPException(
+            status_code=400,
+            detail="Duplicate task IDs are not allowed"
+        )
+
+    update_fields = updates.model_dump(
+        exclude={"task_ids"},
+        exclude_unset=True
+    )
+
+    if not update_fields:
+        raise HTTPException(
+            status_code=400,
+            detail="No fields provided for update"
+        )
+            
+    return taskData.bulkUpdateTasks(
+        project_id,
+        updates.task_ids,
+        update_fields
+    )

@@ -22,3 +22,11 @@ class TaskAssign(BaseModel):
 
 class TaskStatusUpdate(BaseModel):
     status: Literal["todo", "in_progress", "completed"]
+    
+class BulkTaskUpdate(BaseModel):
+    
+    task_ids: list[UUID]
+    status: Literal["todo", "in_progress", "completed"] | None = None
+    priority: str | None = None
+    assigned_to: UUID | None = None
+    due_date: date | None = None
