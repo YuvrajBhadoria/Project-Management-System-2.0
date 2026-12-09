@@ -21,17 +21,20 @@ def createComment(
     )
 
 
-# GET /tasks/{task_id}/comments
+# GET /tasks/{task_id}/comments?page=1&limit=20
 @router.get("/tasks/{task_id}/comments")
 def getTaskComments(
     task_id: UUID,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
     current_user=Depends(get_current_user)
 ):
     return commentService.getTaskComments(
         task_id,
-        current_user[0]
+        current_user[0],
+        page,
+        limit
     )
-
 
 # PATCH /comments/{comment_id}
 @router.patch("/comments/{comment_id}")

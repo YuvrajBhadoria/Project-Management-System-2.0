@@ -16,9 +16,19 @@ def createComment(task_id, user_id, content):
             return cursor.fetchone()
 
 
-def getTaskComments(task_id):
+def getTaskComments(task_id, limit, offset):
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT COUNT(*) AS total
+                FROM task_comments
+                WHERE task_id = %s
+                """,
+                (task_id,)
+            )
+            total = cursor.fetchone()["total"]
+
             cursor.execute(
                 """
                 SELECT
@@ -33,10 +43,16 @@ def getTaskComments(task_id):
                 JOIN users u ON tc.user_id = u.id
                 WHERE tc.task_id = %s
                 ORDER BY tc.created_at ASC
+                LIMIT %s OFFSET %s
                 """,
-                (task_id,)
+                (task_id, limit, offset)
             )
-            return cursor.fetchall()
+            comments = cursor.fetchall()
+
+            return {
+                "total": total,
+                "comments": comments
+            }
 
 
 def getCommentById(comment_id):

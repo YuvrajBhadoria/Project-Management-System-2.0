@@ -29,7 +29,7 @@ def createComment(task_id, comment, current_user_id):
     )
 
 
-def getTaskComments(task_id, current_user_id):
+def getTaskComments(task_id, current_user_id, page=1, limit=20):
     task = taskData.getTaskById(task_id)
 
     if task is None:
@@ -40,8 +40,15 @@ def getTaskComments(task_id, current_user_id):
 
     taskService.checkProjectAccess(task["project_id"], current_user_id)
 
-    return commentData.getTaskComments(task_id)
+    offset = (page - 1) * limit
+    result = commentData.getTaskComments(task_id, limit, offset)
 
+    return {
+        "page": page,
+        "limit": limit,
+        "total": result["total"],
+        "comments": result["comments"]
+    }
 
 def updateComment(comment_id, comment, current_user_id):
     existing_comment = commentData.getCommentById(comment_id)
