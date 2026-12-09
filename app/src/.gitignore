@@ -4,6 +4,9 @@ __pycache__/
 *.py[cod]
 *.pyo
 
+ssh
+ssh.pub
+
 # Virtual environment
 venv/
 .venv/
