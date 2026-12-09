@@ -85,3 +85,4 @@ COMMIT;
 -- FROM pg_indexes
 -- WHERE schemaname = 'public'
 -- ORDER BY tablename, indexname;
+--testing
