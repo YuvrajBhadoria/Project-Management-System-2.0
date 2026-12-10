@@ -11,7 +11,7 @@ def createComment(task_id, user_id, content):
                 VALUES (%s, %s, %s)
                 RETURNING *
                 """,
-                (task_id, user_id, content)
+                (task_id, user_id, content),
             )
             return cursor.fetchone()
 
@@ -25,7 +25,7 @@ def getTaskComments(task_id, limit, offset):
                 FROM task_comments
                 WHERE task_id = %s
                 """,
-                (task_id,)
+                (task_id,),
             )
             total = cursor.fetchone()["total"]
 
@@ -45,14 +45,11 @@ def getTaskComments(task_id, limit, offset):
                 ORDER BY tc.created_at ASC
                 LIMIT %s OFFSET %s
                 """,
-                (task_id, limit, offset)
+                (task_id, limit, offset),
             )
             comments = cursor.fetchall()
 
-            return {
-                "total": total,
-                "comments": comments
-            }
+            return {"total": total, "comments": comments}
 
 
 def getCommentById(comment_id):
@@ -64,7 +61,7 @@ def getCommentById(comment_id):
                 FROM task_comments
                 WHERE id = %s
                 """,
-                (comment_id,)
+                (comment_id,),
             )
             return cursor.fetchone()
 
@@ -80,7 +77,7 @@ def updateComment(comment_id, content):
                 WHERE id = %s
                 RETURNING *
                 """,
-                (content, comment_id)
+                (content, comment_id),
             )
             return cursor.fetchone()
 
@@ -94,6 +91,6 @@ def deleteComment(comment_id):
                 WHERE id = %s
                 RETURNING *
                 """,
-                (comment_id,)
+                (comment_id,),
             )
             return cursor.fetchone()

@@ -1,5 +1,6 @@
 from src.data import userData
-from src.models.Users import Users,UserLogin
+from src.models.Users import Users, UserLogin
+
 
 def register(user):
     result = userData.register(user)
@@ -11,17 +12,19 @@ def register(user):
         return {"error": "Username already exists"}
 
     return result
-    
+
+
 def login(user: UserLogin):
     return userData.login(user)
-    
-    
+
+
 def serviceHealth():
     return userData.checkDbHealth()
-    
+
+
 def getUserById(user_id):
     return userData.getUserById(user_id)
 
+
 def getUserByUsername(username):
     return userData.getUserByUsername(username)
-

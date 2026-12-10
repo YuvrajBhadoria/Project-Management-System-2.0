@@ -10,7 +10,7 @@ def createProject(
     status,
     start_date,
     due_date,
-    created_by
+    created_by,
 ):
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:
@@ -37,12 +37,13 @@ def createProject(
                     status,
                     start_date,
                     due_date,
-                    created_by
-                )
+                    created_by,
+                ),
             )
 
             return cursor.fetchone()
-        
+
+
 def getOrganizationProjects(organization_id):
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:
@@ -53,11 +54,12 @@ def getOrganizationProjects(organization_id):
                 WHERE organization_id = %s
                 ORDER BY created_at DESC
                 """,
-                (organization_id,)
+                (organization_id,),
             )
 
             return cursor.fetchall()
-        
+
+
 def getProjectById(project_id):
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:
@@ -67,11 +69,12 @@ def getProjectById(project_id):
                 FROM projects
                 WHERE id = %s
                 """,
-                (project_id,)
+                (project_id,),
             )
 
             return cursor.fetchone()
-        
+
+
 def getProjectMember(project_id, user_id):
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:
@@ -81,11 +84,12 @@ def getProjectMember(project_id, user_id):
                 FROM projects
                 WHERE project_id = %s AND user_id = %s
                 """,
-                (project_id, user_id)
+                (project_id, user_id),
             )
 
             return cursor.fetchone()
-        
+
+
 def updateProject(project_id, updates):
 
     if not updates:
@@ -97,23 +101,16 @@ def updateProject(project_id, updates):
         "team_id",
         "status",
         "start_date",
-        "due_date"
+        "due_date",
     }
 
     # Only allow specific columns to be updated
-    updates = {
-        key: value
-        for key, value in updates.items()
-        if key in allowed_fields
-    }
+    updates = {key: value for key, value in updates.items() if key in allowed_fields}
 
     if not updates:
         return getProjectById(project_id)
 
-    set_clause = ", ".join(
-        f"{column} = %s"
-        for column in updates
-    )
+    set_clause = ", ".join(f"{column} = %s" for column in updates)
 
     values = list(updates.values())
     values.append(project_id)
@@ -127,11 +124,12 @@ def updateProject(project_id, updates):
                 WHERE id = %s
                 RETURNING *
                 """,
-                values
+                values,
             )
 
             return cursor.fetchone()
-        
+
+
 def archiveProject(project_id):
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:
@@ -142,11 +140,11 @@ def archiveProject(project_id):
                 WHERE id = %s
                 RETURNING *
                 """,
-                (project_id,)
+                (project_id,),
             )
 
             return cursor.fetchone()
-        
+
 
 def addProjectMember(project_id, user_id):
     with pool.connection() as conn:
@@ -158,7 +156,7 @@ def addProjectMember(project_id, user_id):
                 ON CONFLICT (project_id, user_id) DO NOTHING
                 RETURNING *
                 """,
-                (project_id, user_id)
+                (project_id, user_id),
             )
             return cursor.fetchone()
 
@@ -179,7 +177,7 @@ def getProjectMembers(project_id):
                 WHERE pm.project_id = %s
                 ORDER BY pm.joined_at ASC
                 """,
-                (project_id,)
+                (project_id,),
             )
             return cursor.fetchall()
 
@@ -193,7 +191,7 @@ def getProjectMember(project_id, user_id):
                 FROM project_members
                 WHERE project_id = %s AND user_id = %s
                 """,
-                (project_id, user_id)
+                (project_id, user_id),
             )
             return cursor.fetchone()
 
@@ -207,6 +205,6 @@ def removeProjectMember(project_id, user_id):
                 WHERE project_id = %s AND user_id = %s
                 RETURNING *
                 """,
-                (project_id, user_id)
+                (project_id, user_id),
             )
             return cursor.fetchone()

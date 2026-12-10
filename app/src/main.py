@@ -8,6 +8,7 @@ from src.routes import projectRoutes
 from src.routes import TeamRoutes
 from src.routes import taskRoutes
 from src.routes import commentRoutes
+from src.routes import activityRoutes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -26,3 +27,4 @@ app.include_router(TeamRoutes.router)
 app.include_router(projectRoutes.router)
 app.include_router(taskRoutes.router)
 app.include_router(commentRoutes.router)
+app.include_router(activityRoutes.router)

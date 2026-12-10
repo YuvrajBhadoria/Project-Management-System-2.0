@@ -8,12 +8,7 @@ class ProjectUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     description: str | None = None
     team_id: UUID | None = None
-    status: Literal[
-        "planned",
-        "active",
-        "completed",
-        "cancelled"
-    ] | None = None
+    status: Literal["planned", "active", "completed", "cancelled"] | None = None
     start_date: date | None = None
     due_date: date | None = None
 
@@ -25,7 +20,7 @@ class ProjectCreate(BaseModel):
     status: str = "planned"
     start_date: date | None = None
     due_date: date | None = None
-    
+
+
 class ProjectMemberCreate(BaseModel):
     username: str
-    
