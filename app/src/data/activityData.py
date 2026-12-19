@@ -7,9 +7,11 @@ from src.models.Activity import ActivityEventType
 
 def record_task_activity(cursor, task_id, actor_id, event_type, metadata=None):
     event_value = (
-        event_type.value if isinstance(event_type, ActivityEventType) else event_type
+        event_type.value if isinstance(event_type, ActivityEventType)
+        else event_type
     )
-
+    
+    
     cursor.execute(
         """
         INSERT INTO task_activity_logs (task_id, actor_id, event_type, metadata)

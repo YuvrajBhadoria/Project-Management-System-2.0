@@ -1,5 +1,4 @@
-from src.data import task_activity_log_data as activityData
-
+from src.data import activityData
 
 def recordTaskActivity(conn, task_id, actor_id, event_type, metadata=None):
     return activityData.createTaskActivityLog(

@@ -1,6 +1,7 @@
 from fastapi import FastAPI
+import os
 from contextlib import asynccontextmanager
-
+from src.cacheX.pool import ConnectionPool
 from src.data.database import pool
 from src.routes import userRoutes
 from src.routes import organizationRoutes
@@ -14,9 +15,22 @@ from src.routes import activityRoutes
 async def lifespan(app: FastAPI):
     pool.open(wait=True)
 
-    yield
+    try:
+        
+        app.state.cache = ConnectionPool(
+            host=os.getenv("CACHEX_HOST", "127.0.0.1"),
+            port=int(os.getenv("CACHEX_PORT", "1234")),
+            max_connections=int(os.getenv("CACHEX_POOL_SIZE", "10"))
+        )
+        
+        try:
+                yield
 
-    pool.close()
+        finally:
+                app.state.cache.close()
+
+    finally:
+        pool.close()
 
 
 app = FastAPI(lifespan=lifespan)

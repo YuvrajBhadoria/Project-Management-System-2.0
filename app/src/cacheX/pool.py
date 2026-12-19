@@ -1,6 +1,6 @@
 import threading
 from contextlib import contextmanager
-
+from .serializer import serialize, deserialize
 from .client import CacheXClient
 
 
@@ -99,14 +99,39 @@ class ConnectionPool:
             return client.execute(*args)
 
     def get(self, key):
-        return self.execute("get", key)
+    
+        value = self.execute("get", key)
+        
+        if value is not None:
+            return deserialize(value)
+        
+        return None
+        
 
-    def set(self, key, value):
-        return self.execute("set", key, value)
+    def set(self, key, value, ttl_ms=None):
+
+        if ttl_ms is not None and ttl_ms <= 0:
+            raise ValueError("TTL must be positive")
+
+        serialized = serialize(value)
+
+        result = self.execute("set", key, serialized)
+
+        if ttl_ms is not None:
+            self.expire(key, ttl_ms)
+
+        return result
 
     def delete(self, key):
         return self.execute("del", key)
 
+    def expire(self, key, ttl_ms):
+        return self.execute("pexpire", key, str(ttl_ms))
+
+
+    def ttl(self, key):
+        return self.execute("pttl", key)
+    
     def close(self):
         with self.condition:
             self.closed = True

@@ -1,8 +1,11 @@
 import logging
-
+from uuid import UUID
 from fastapi import HTTPException
 from datetime import date
-
+import hashlib
+import json
+from src.core.cacheHelpers import safe_get,safe_set,safe_delete
+from src.core.cacheKeys import get_project_tasks_version,invalidate_project_tasks
 from src.data import activityData
 from src.data import taskData
 from src.data import projectData
@@ -39,14 +42,14 @@ def checkProjectAccess(project_id, user_id):
     return project, org_member
 
 
-def createTask(project_id, task, current_user_id):
+def createTask(project_id, task, current_user_id  , cache):
 
     project, org_member = checkProjectAccess(project_id, current_user_id)
 
     if task.due_date is not None and task.due_date < date.today():
         raise HTTPException(status_code=400, detail="Due date cannot be in the past")
 
-    return taskData.createTask(
+    result = taskData.createTask(
         project_id=project_id,
         team_id=project["team_id"],
         title=task.title,
@@ -55,16 +58,89 @@ def createTask(project_id, task, current_user_id):
         created_by=current_user_id,
     )
 
+    invalidate_project_tasks(cache,
+                             project_id)
 
-def getProjectTasks(project_id, current_user_id, status=None, priority=None):
+    return result
+
+
+def project_tasks_cache_key(
+    project_id,
+    page,
+    limit,
+    search,
+    status,
+    priority
+):
+    params = {
+        "page": page,
+        "limit": limit,
+        "search": search,
+        "status": status,
+        "priority": priority
+    }
+
+    serialized = json.dumps(params, sort_keys=True)
+
+    param_hash = hashlib.sha256(
+        serialized.encode()
+    ).hexdigest()
+
+    return f"project:{project_id}:tasks:{param_hash}"
+
+
+
+def getProjectTasks(project_id, current_user_id, page, limit, search, status, priority, cache):
 
     checkProjectAccess(project_id, current_user_id)
+    
+    version = get_project_tasks_version(cache, project_id)
+    
+    if version is not None:
+        key = project_tasks_cache_key(
+            project_id,
+            page,
+            limit,
+            search,
+            status,
+            priority
+        )
+        key = f"{key}:version:{version}"
+        
+        tasks = safe_get(key, cache)
 
-    return taskData.getProjectTasks(project_id, status, priority)
+        if tasks is not None:
+            return tasks
+
+    tasks = taskData.getProjectTasks(
+        project_id=project_id,
+        page=page,
+        limit=limit,
+        search=search,
+        status=status,
+        priority=priority
+    )
+
+    if tasks is None:
+        raise HTTPException(status_code=404, detail="No tasks found")
+    
+    if version is not None:
+        safe_set(key, tasks, cache, ttl_ms=15000)
+
+    return tasks
 
 
-def getTaskDetails(task_id, current_user_id):
+def getTaskDetails(task_id, current_user_id, cache):
 
+    key= f"task:{task_id}"
+    
+    task = safe_get(key,cache)
+
+        
+    if task is not None:
+        checkProjectAccess(UUID(task["project_id"]),current_user_id),
+        return task
+    
     task = taskData.getTaskById(task_id)
 
     if task is None:
@@ -72,10 +148,12 @@ def getTaskDetails(task_id, current_user_id):
 
     checkProjectAccess(task["project_id"], current_user_id)
 
+    safe_set(key, task, cache, ttl_ms=30000)
+     
     return task
 
 
-def updateTask(task_id, updates, current_user_id):
+def updateTask(task_id, updates, current_user_id,cache):
 
     task = taskData.getTaskById(task_id)
 
@@ -99,12 +177,19 @@ def updateTask(task_id, updates, current_user_id):
     ):
         raise HTTPException(status_code=400, detail="Due date cannot be in the past")
 
-    return taskData.updateTask(
+    result =  taskData.updateTask(
         task_id, updates, actor_id=current_user_id, existing_task=task
     )
 
+    safe_delete(f"task:{task_id}", cache)
+    invalidate_project_tasks(cache,
+                             task["project_id"])
 
-def archiveTask(task_id, current_user_id):
+    
+    return result
+
+
+def archiveTask(task_id, current_user_id,cache):
 
     task = taskData.getTaskById(task_id)
 
@@ -120,10 +205,13 @@ def archiveTask(task_id, current_user_id):
             status_code=403, detail="You don't have permission to archive this task"
         )
 
-    return taskData.archiveTask(task_id, actor_id=current_user_id)
+    result = taskData.archiveTask(task_id, actor_id=current_user_id)
+    safe_delete(f"task:{task_id}", cache)
+    invalidate_project_tasks(cache, task["project_id"])
+    return result
 
 
-def assignTask(task_id, username, current_user_id):
+def assignTask(task_id, username, current_user_id, cache):
 
     task = taskData.getTaskById(task_id)
 
@@ -158,15 +246,20 @@ def assignTask(task_id, username, current_user_id):
                 status_code=400, detail="Assigned user must belong to this organization"
             )
 
-    return taskData.assignTask(
+    result = taskData.assignTask(
         task_id,
         user_id,
         actor_id=current_user_id,
         old_assignee_id=task.get("assigned_to"),
     )
+    safe_delete(f"task:{task_id}", cache)
+    
+    invalidate_project_tasks(cache,
+                             task["project_id"])
 
+    return result
 
-def updateTaskStatus(task_id, status, current_user_id):
+def updateTaskStatus(task_id, status, current_user_id,cache):
 
     task = taskData.getTaskById(task_id)
 
@@ -189,12 +282,18 @@ def updateTaskStatus(task_id, status, current_user_id):
             detail="Completed tasks must be explicitly reopened before moving to TODO",
         )
 
-    return taskData.updateTaskStatus(
+    result = taskData.updateTaskStatus(
         task_id, status, actor_id=current_user_id, old_status=task["status"]
     )
+    safe_delete(f"task:{task_id}", cache)
+    
+    invalidate_project_tasks(cache,
+                            task["project_id"])
+
+    return result
 
 
-def bulkUpdateTasks(project_id, updates, current_user_id):
+def bulkUpdateTasks(project_id, updates, current_user_id, cache):
 
     project, org_member = checkProjectAccess(project_id, current_user_id)
 
@@ -211,9 +310,14 @@ def bulkUpdateTasks(project_id, updates, current_user_id):
     if not update_fields:
         raise HTTPException(status_code=400, detail="No fields provided for update")
 
-    return taskData.bulkUpdateTasks(
+    result = taskData.bulkUpdateTasks(
         project_id, updates.task_ids, update_fields, actor_id=current_user_id
     )
+    for task_id in updates.task_ids:
+        safe_delete(f"task:{task_id}", cache)
+    
+    invalidate_project_tasks(cache, project_id)
+    return result
 
 
 def getTaskActivity(task_id, current_user_id, limit=50, offset=0):
