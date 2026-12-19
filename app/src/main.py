@@ -9,6 +9,7 @@ from src.routes import projectRoutes
 from src.routes import TeamRoutes
 from src.routes import taskRoutes
 from src.routes import commentRoutes
+from src.core.nullCache import NullCache
 from src.routes import activityRoutes
 
 @asynccontextmanager
@@ -16,13 +17,20 @@ async def lifespan(app: FastAPI):
     pool.open(wait=True)
 
     try:
-        
-        app.state.cache = ConnectionPool(
-            host=os.getenv("CACHEX_HOST", "127.0.0.1"),
-            port=int(os.getenv("CACHEX_PORT", "1234")),
-            max_connections=int(os.getenv("CACHEX_POOL_SIZE", "10"))
-        )
-        
+        cache_enabled = os.getenv("CACHE_ENABLED", "false").lower() == "true"
+        if cache_enabled:
+            app.state.cache = ConnectionPool(
+                host=os.getenv("CACHEX_HOST", "127.0.0.1"),
+                port=int(os.getenv("CACHEX_PORT", "1234")),
+                max_connections=int(os.getenv("CACHEX_POOL_SIZE", "10")),
+                timeout=float(os.getenv("CACHEX_SOCKET_TIMEOUT", "0.5")),
+                wait_timeout=float(os.getenv("CACHEX_POOL_TIMEOUT", "1.0"))
+            )
+            print("Cache is enabled. Using ConnectionPool.")
+        else:
+            app.state.cache = NullCache()
+            
+            print("Cache is disabled. Using NullCache.")
         try:
                 yield
 

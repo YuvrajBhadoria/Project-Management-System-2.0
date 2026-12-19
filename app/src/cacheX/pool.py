@@ -11,7 +11,8 @@ class ConnectionPool:
         host="127.0.0.1",
         port=1234,
         max_connections=10,
-        timeout=5.0
+        timeout=5.0,
+        wait_timeout=1.0
     ):
         if max_connections < 1:
             raise ValueError("Invalid pool size")
@@ -20,6 +21,7 @@ class ConnectionPool:
         self.port = port
         self.max_connections = max_connections
         self.timeout = timeout
+        self.wait_timeout = wait_timeout
 
         self.available = []
         self.total_connections = 0
@@ -36,7 +38,7 @@ class ConnectionPool:
                     or bool(self.available)
                     or self.total_connections < self.max_connections
                 ),
-                timeout=self.timeout
+                timeout=self.wait_timeout
             )
 
             if not ready:
@@ -52,7 +54,7 @@ class ConnectionPool:
 
         # Establish TCP connection outside the lock
         try:
-            client = CacheXClient(self.host, self.port)
+            client = CacheXClient(self.host, self.port,self.timeout)
 
         except BaseException:
             with self.condition:

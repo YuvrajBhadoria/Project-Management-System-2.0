@@ -11,16 +11,16 @@ from .protocol import (
 
 class CacheXClient:
 
-    def __init__(self, host="127.0.0.1", port=1234):
+    def __init__(self, host="127.0.0.1", port=1234 , timeout=5.0):
         self.host = host
         self.port = port
-
+        self.timeout = timeout
         self.sock = socket.socket(
             socket.AF_INET,
             socket.SOCK_STREAM
         )
 
-        self.sock.settimeout(5.0)
+        self.sock.settimeout(self.timeout)
 
         try:
             self.sock.connect((self.host, self.port))

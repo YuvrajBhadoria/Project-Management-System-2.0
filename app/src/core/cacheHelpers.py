@@ -26,3 +26,19 @@ def safe_delete(key, cache):
     except (OSError, EOFError, ValueError,CacheXError) as e:
         logger.error(f"Cache error while deleting key {key}: {e}")
         return False
+
+def cached_lookup(cache, key, loader, ttl_ms=5000):
+
+    if cache is None:
+        return loader()
+
+    cached = safe_get(key, cache)
+
+    if isinstance(cached, dict) and "value" in cached:
+        return cached["value"]
+
+    value = loader()
+
+    safe_set(key, {"value": value}, cache, ttl_ms=ttl_ms)
+
+    return value

@@ -1,0 +1,98 @@
+{
+  "actual_cache_mode": "enabled",
+  "profiled_requests": 131404,
+  "http_statuses": {
+    "200": 131404
+  },
+  "average_api_ms": 4.5455,
+  "average_sql_queries_per_request": 0.0064,
+  "requests_by_sql_count": {
+    "0": 130698,
+    "1": 599,
+    "2": 87,
+    "3": 17,
+    "4": 2,
+    "5": 1
+  },
+  "cache_get": {
+    "calls": 657020,
+    "outcomes": {
+      "miss": 794,
+      "hit": 656183,
+      "error": 43
+    },
+    "average_ms": 0.475,
+    "hit_rate_pct": 99.87
+  },
+  "cache_get_by_key_type": {
+    "organization_member": {
+      "calls": 131404,
+      "outcomes": {
+        "miss": 205,
+        "hit": 131199
+      },
+      "average_ms": 0.4278,
+      "hit_rate_pct": 99.84
+    },
+    "project": {
+      "calls": 131404,
+      "outcomes": {
+        "miss": 186,
+        "hit": 131218
+      },
+      "average_ms": 0.4383,
+      "hit_rate_pct": 99.86
+    },
+    "project_member": {
+      "calls": 131404,
+      "outcomes": {
+        "miss": 210,
+        "hit": 131194
+      },
+      "average_ms": 0.4251,
+      "hit_rate_pct": 99.84
+    },
+    "task": {
+      "calls": 131404,
+      "outcomes": {
+        "miss": 16,
+        "hit": 131357,
+        "error": 31
+      },
+      "average_ms": 0.4928,
+      "hit_rate_pct": 99.96
+    },
+    "user": {
+      "calls": 131404,
+      "outcomes": {
+        "miss": 177,
+        "hit": 131215,
+        "error": 12
+      },
+      "average_ms": 0.591,
+      "hit_rate_pct": 99.86
+    }
+  },
+  "cache_set": {
+    "calls": 837,
+    "outcomes": {
+      "ok": 835,
+      "error": 2
+    },
+    "average_ms": 1.1047
+  },
+  "postgresql_execute": {
+    "calls": 837,
+    "outcomes": {
+      "ok": 837
+    },
+    "average_ms": 1.0694
+  },
+  "postgresql_pool_acquire": {
+    "calls": 837,
+    "outcomes": {
+      "ok": 837
+    },
+    "average_ms": 0.0407
+  }
+}

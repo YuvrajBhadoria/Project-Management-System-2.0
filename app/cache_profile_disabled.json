@@ -1,0 +1,40 @@
+{
+  "actual_cache_mode": "disabled",
+  "profiled_requests": 141506,
+  "http_statuses": {
+    "401": 1,
+    "200": 141505
+  },
+  "average_api_ms": 13.8632,
+  "average_sql_queries_per_request": 5.0,
+  "requests_by_sql_count": {
+    "0": 1,
+    "5": 141505
+  },
+  "cache_get": {
+    "calls": 0,
+    "outcomes": {},
+    "average_ms": null,
+    "hit_rate_pct": null
+  },
+  "cache_get_by_key_type": {},
+  "cache_set": {
+    "calls": 0,
+    "outcomes": {},
+    "average_ms": null
+  },
+  "postgresql_execute": {
+    "calls": 707525,
+    "outcomes": {
+      "ok": 707525
+    },
+    "average_ms": 0.8839
+  },
+  "postgresql_pool_acquire": {
+    "calls": 707525,
+    "outcomes": {
+      "ok": 707525
+    },
+    "average_ms": 0.6755
+  }
+}

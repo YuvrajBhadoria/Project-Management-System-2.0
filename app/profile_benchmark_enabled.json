@@ -1,0 +1,100 @@
+{
+  "mode": "enabled",
+  "auth_mode": "cookie",
+  "cookie_name": "access_token",
+  "timestamp_utc": "2026-12-19T08:15:03.215585+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "path": "/tasks/b1ea5f76-0801-4366-8f3e-c87aab10b5f0",
+  "workloads": [
+    [
+      1,
+      1000
+    ],
+    [
+      10,
+      10000
+    ],
+    [
+      50,
+      20000
+    ],
+    [
+      100,
+      100000
+    ]
+  ],
+  "repeat": 1,
+  "warmup": 100,
+  "http_timeout_s": 10.0,
+  "response_sha256": "ce5a710e421144860b0b5dfe2dc94ad84390a731cbe780675070bd8211a7ae53",
+  "runs": [
+    {
+      "concurrency": 1,
+      "requests": 1000,
+      "successful": 1000,
+      "failed": 0,
+      "error_rate_pct": 0.0,
+      "error_types": {},
+      "duration_s": 5.552024800039362,
+      "attempted_rps": 180.11446922803916,
+      "successful_rps": 180.11446922803916,
+      "avg_ms": 5.55100589961512,
+      "p50_ms": 5.244000029051676,
+      "p95_ms": 7.510479970369488,
+      "p99_ms": 8.514553987188265,
+      "max_ms": 17.088100023102015,
+      "repeat": 1
+    },
+    {
+      "concurrency": 10,
+      "requests": 10000,
+      "successful": 10000,
+      "failed": 0,
+      "error_rate_pct": 0.0,
+      "error_types": {},
+      "duration_s": 25.324894499965012,
+      "attempted_rps": 394.8683774384061,
+      "successful_rps": 394.8683774384061,
+      "avg_ms": 23.54202899034135,
+      "p50_ms": 16.177100013010204,
+      "p95_ms": 63.441109980340066,
+      "p99_ms": 114.4728849863168,
+      "max_ms": 420.07590003777295,
+      "repeat": 1
+    },
+    {
+      "concurrency": 50,
+      "requests": 20000,
+      "successful": 20000,
+      "failed": 0,
+      "error_rate_pct": 0.0,
+      "error_types": {},
+      "duration_s": 73.67727619997459,
+      "attempted_rps": 271.4541176266625,
+      "successful_rps": 271.4541176266625,
+      "avg_ms": 179.08923868000275,
+      "p50_ms": 127.06734999665059,
+      "p95_ms": 515.3033449867507,
+      "p99_ms": 780.493762998958,
+      "max_ms": 1900.6443999824114,
+      "repeat": 1
+    },
+    {
+      "concurrency": 100,
+      "requests": 100000,
+      "successful": 100000,
+      "failed": 0,
+      "error_rate_pct": 0.0,
+      "error_types": {},
+      "duration_s": 418.6467477999977,
+      "attempted_rps": 238.86486763722223,
+      "successful_rps": 238.86486763722223,
+      "avg_ms": 412.40357338897303,
+      "p50_ms": 293.9208499738015,
+      "p95_ms": 1188.5679549741324,
+      "p99_ms": 1813.467737016612,
+      "max_ms": 4833.89760000864,
+      "repeat": 1
+    }
+  ]
+}

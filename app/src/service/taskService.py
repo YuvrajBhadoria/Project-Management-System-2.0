@@ -12,35 +12,54 @@ from src.data import projectData
 from src.data import userData
 from src.data import teamData
 from src.data import organizationData
+from src.core.cacheHelpers import cached_lookup
 
 logger = logging.getLogger(__name__)
 
+def checkProjectAccess(project_id, user_id, cache=None):
 
-def checkProjectAccess(project_id, user_id):
-
-    project = projectData.getProjectById(project_id)
-
-    if project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
-
-    # Check project membership
-    project_member = projectData.getProjectMember(project_id, user_id)
-
-    # Check organization role
-    org_member = organizationData.getOrganizationMember(
-        project["organization_id"], user_id
+    project = cached_lookup(
+        cache,
+        f"project:{project_id}",
+        lambda: projectData.getProjectById(project_id)
     )
 
-    # Organization owner/admin can access all projects
-    is_org_admin = org_member is not None and org_member["role"] in ["owner", "admin"]
+    if project is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
+
+    project_member = cached_lookup(
+        cache,
+        f"project:{project_id}:member:{user_id}",
+        lambda: projectData.getProjectMember(
+            project_id, user_id
+        )
+    )
+
+    org_id = project["organization_id"]
+
+    org_member = cached_lookup(
+        cache,
+        f"org:{org_id}:member:{user_id}",
+        lambda: organizationData.getOrganizationMember(
+            org_id, user_id
+        )
+    )
+
+    is_org_admin = (
+        org_member is not None
+        and org_member["role"] in ["owner", "admin"]
+    )
 
     if project_member is None and not is_org_admin:
         raise HTTPException(
-            status_code=403, detail="You are not authorized to access this project"
+            status_code=403,
+            detail="You are not authorized to access this project"
         )
 
     return project, org_member
-
 
 def createTask(project_id, task, current_user_id  , cache):
 
@@ -92,7 +111,7 @@ def project_tasks_cache_key(
 
 def getProjectTasks(project_id, current_user_id, page, limit, search, status, priority, cache):
 
-    checkProjectAccess(project_id, current_user_id)
+    checkProjectAccess(project_id, current_user_id,cache)
     
     version = get_project_tasks_version(cache, project_id)
     
@@ -132,24 +151,36 @@ def getProjectTasks(project_id, current_user_id, page, limit, search, status, pr
 
 def getTaskDetails(task_id, current_user_id, cache):
 
-    key= f"task:{task_id}"
-    
-    task = safe_get(key,cache)
+    key = f"task:{task_id}"
 
-        
+    task = safe_get(key, cache)
+
     if task is not None:
-        checkProjectAccess(UUID(task["project_id"]),current_user_id),
+
+        checkProjectAccess(
+            UUID(str(task["project_id"])),
+            current_user_id,
+            cache
+        )
+
         return task
-    
+
     task = taskData.getTaskById(task_id)
 
     if task is None:
-        raise HTTPException(status_code=404, detail="Task not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
 
-    checkProjectAccess(task["project_id"], current_user_id)
+    checkProjectAccess(
+        task["project_id"],
+        current_user_id,
+        cache
+    )
 
     safe_set(key, task, cache, ttl_ms=30000)
-     
+
     return task
 
 
