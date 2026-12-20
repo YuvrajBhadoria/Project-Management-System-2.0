@@ -13,6 +13,7 @@ from src.data import userData
 from src.data import teamData
 from src.data import organizationData
 from src.core.cacheHelpers import cached_lookup
+from src.jobs import jobHelpers
 
 logger = logging.getLogger(__name__)
 
@@ -283,6 +284,11 @@ def assignTask(task_id, username, current_user_id, cache):
         actor_id=current_user_id,
         old_assignee_id=task.get("assigned_to"),
     )
+   
+    if user_id is not None:
+        # Send notification asynchronously using Celery
+        jobHelpers.safe_send_task_assignment_notification(str(task_id), str(user_id))
+    
     safe_delete(f"task:{task_id}", cache)
     
     invalidate_project_tasks(cache,

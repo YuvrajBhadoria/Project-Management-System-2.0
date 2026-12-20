@@ -1,0 +1,57 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Linters and type checkers
+.mypy_cache/
+.ruff_cache/
+
+# Celery
+celerybeat-schedule*
+celerybeat.pid
+
+# Logs
+*.log
+logs/
+
+# Redis persistence
+dump.rdb
+appendonly.aof
+appendonlydir/
+
+# C/C++ compiled artifacts (CacheX)
+*.o
+*.so
+*.out
+*.exe
+*.a
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

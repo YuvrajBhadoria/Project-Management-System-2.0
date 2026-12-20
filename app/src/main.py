@@ -3,14 +3,17 @@ import os
 from contextlib import asynccontextmanager
 from src.cacheX.pool import ConnectionPool
 from src.data.database import pool
-from src.routes import userRoutes
-from src.routes import organizationRoutes
-from src.routes import projectRoutes
-from src.routes import TeamRoutes
-from src.routes import taskRoutes
-from src.routes import commentRoutes
+from src.routes import (userRoutes,
+                        organizationRoutes,
+                        projectRoutes,
+                        TeamRoutes,
+                        taskRoutes,
+                        commentRoutes,
+                        activityRoutes,
+                        reportRoutes)
 from src.core.nullCache import NullCache
 from src.routes import activityRoutes
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -50,3 +53,4 @@ app.include_router(projectRoutes.router)
 app.include_router(taskRoutes.router)
 app.include_router(commentRoutes.router)
 app.include_router(activityRoutes.router)
+app.include_router(reportRoutes.router)
