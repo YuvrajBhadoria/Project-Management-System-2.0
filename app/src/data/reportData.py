@@ -114,3 +114,100 @@ def getProjectReport(project_id):
     )
 
     return result
+
+def claimReport(report_id):
+    query = """
+        UPDATE project_reports
+        SET status = 'processing',
+            attempts = attempts + 1,
+            processing_started_at = NOW()
+        WHERE id = %s
+          AND status = 'pending'
+        RETURNING *;
+    """
+
+    with pool.connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(query, (report_id,))
+            return cur.fetchone()
+        
+        
+def completeReport(report_id, attempt, result):
+    query = """
+        UPDATE project_reports
+        SET status = 'completed',
+            result = %s,
+            completed_at = NOW(),
+            error_message = NULL
+        WHERE id = %s
+          AND status = 'processing'
+          AND attempts = %s
+        RETURNING *;
+    """
+
+    with pool.connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(query, (Jsonb(result), report_id, attempt))
+            return cur.fetchone()
+        
+        
+def failReport(report_id, attempt, error_message):
+    query = """
+        UPDATE project_reports
+        SET status = 'failed',
+            error_message = %s,
+            completed_at = NOW()
+        WHERE id = %s
+          AND status = 'processing'
+          AND attempts = %s
+        RETURNING *;
+    """
+
+    with pool.connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(query, (error_message, report_id, attempt))
+            return cur.fetchone()
+        
+def recoverAbandonedReports(lease_seconds=120, max_attempts=3):
+    query = """
+        UPDATE project_reports
+        SET
+            status = CASE
+                WHEN attempts >= %s THEN 'failed'::report_status
+                ELSE 'pending'::report_status
+            END,
+            error_message = CASE
+                WHEN attempts >= %s THEN 'Maximum attempts exceeded'
+                ELSE NULL
+            END,
+            completed_at = CASE
+                WHEN attempts >= %s THEN NOW()
+                ELSE NULL
+            END,
+            processing_started_at = NULL
+        WHERE status = 'processing'
+          AND COALESCE(processing_started_at, created_at)
+              <= NOW() - (%s * INTERVAL '1 second')
+        RETURNING id, status, attempts;
+    """
+
+    with pool.connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                query,
+                (max_attempts, max_attempts, max_attempts, lease_seconds)
+            )
+            return cur.fetchall()
+        
+def getPendingReports(grace_seconds=60):
+    query = """
+        SELECT id, attempts
+        FROM project_reports
+        WHERE status = 'pending'
+          AND created_at <= NOW() - (%s * INTERVAL '1 second');
+    """
+
+    with pool.connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(query, (grace_seconds,))
+            return cur.fetchall()

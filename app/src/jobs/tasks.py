@@ -3,7 +3,7 @@ from time import sleep
 from src.data import reportData
 import logging
 from src.data.jobLocks import advisory_lock
-
+import random
 logger = logging.getLogger(__name__)
 from src.data import taskData, notificationData
 
@@ -35,30 +35,84 @@ def send_task_assignment_notification(task_id, assigned_user):
 @celery_app.task
 def generate_project_report(report_id):
     # Simulate generating a report for the project
-    report = reportData.getReportById(report_id)
+    report = reportData.claimReport(report_id)
+
     if report is None:
-        raise ValueError(f"Report with ID {report_id} not found.")
+        existing_report = reportData.getReportById(report_id)
+
+        if existing_report is None:
+            logger.error(f"Report {report_id} does not exist.")
+            raise ValueError(f"Report {report_id} not found.")
+
+        status = existing_report["status"]
+
+        if status == "processing":
+            logger.info(f"Report {report_id} is already being processed. Skipping duplicate job.")
+            return None
+
+        if status == "completed":
+            logger.info(f"Report {report_id} is already completed. Returning stored result.")
+            return existing_report["result"]
+
+        if status == "failed":
+            logger.warning(f"Report {report_id} previously failed. Skipping execution.")
+            return None
+
+        logger.warning(f"Could not claim report {report_id}. Current status: {status}")
+        return None
+
+    logger.info(f"Successfully claimed report {report_id}.")
+            
+    attempt = report["attempts"]
+    project_id = report["project_id"]
+    logger.info(f"Generating report for report {report_id}. Attempt: {attempt}")
+
     try:
-
-        reportData.updateReportStatus(report_id, status="processing")
-
-        project_id = report["project_id"]
-
-        logger.info(f"Generating report for report {report_id}")
 
         generated_report = reportData.getProjectReport(project_id)
 
-        reportData.updateReportStatus(
-            report_id, status="completed", result=generated_report
+        if generated_report is None:
+            raise ValueError(f"Failed to generate report {report_id}.")
+        
+        completed_report = reportData.completeReport(
+            report_id,
+            attempt,
+            generated_report
         )
+        
+        if completed_report is None:
+            logger.warning(
+                f"Report {report_id}: attempt {attempt} lost ownership."
+                "Discarding generated result.")
+            return None
+            
+        logger.info(f"Report {report_id} completed on attempt {attempt}.")
+        
+        
+        return generated_report
+    
     except Exception:
-        reportData.updateReportStatus(
-            report_id, status="failed", error_message="Error generating report"
-        )
+            logger.exception(
+                f"Report {report_id} failed on attempt {attempt}."
+            )
 
-        raise
+            try:
+                failed_report = reportData.failReport(
+                    report_id,
+                    attempt,
+                    error_message="Error generating report"
+                )
 
-    return generated_report
+                if failed_report is None:
+                    logger.warning(
+                        f"Report {report_id}: attempt {attempt} no longer owns the report."
+                    )
+
+            except Exception:
+                logger.exception(f"Could not persist failure for report {report_id}.")
+
+            raise
+
 
 
 def process_task_reminders(lock_id, fetch_tasks, notification_type, message_builder):
@@ -139,4 +193,107 @@ def check_upcoming_deadlines():
 
     except Exception:
         logger.exception("Error while checking upcoming deadlines.")
+        raise
+    
+import random
+
+
+@celery_app.task(bind=True, max_retries=5)
+def test_retry(self):
+
+    attempt = self.request.retries
+
+    logger.info(f"Attempt number: {attempt + 1}")
+
+    if attempt == 5:
+        logger.info("Task completed successfully.")
+        return "Success"
+
+    # Exponential backoff with a maximum delay of 60 seconds
+    backoff = min(2 * (2 ** attempt), 60)
+
+    # Apply full jitter
+    delay = random.uniform(0, backoff)
+
+    logger.info("Simulated temporary failure.")
+    logger.info(f"Backoff: {backoff}s")
+    logger.info(f"Retrying in {delay:.2f} seconds.")
+
+    raise self.retry(
+        exc=RuntimeError("Simulated temporary failure"),
+        countdown=delay
+    )
+    
+
+@celery_app.task
+def recover_abandoned_reports():
+
+    recovered_count = 0
+    failed_count = 0
+    submitted_count = 0
+    submission_failed_count = 0
+
+    logger.info("Checking for abandoned reports.")
+
+    try:
+        reports = reportData.recoverAbandonedReports(
+            lease_seconds=120,
+            max_attempts=3
+        )
+
+        for report in reports:
+
+            if report["status"] == "pending":
+                recovered_count += 1
+
+                logger.info(
+                    f"Recovered report {report['id']}. "
+                    f"Previous attempts: {report['attempts']}"
+                )
+
+            elif report["status"] == "failed":
+                failed_count += 1
+
+                logger.warning(
+                    f"Report {report['id']} exceeded maximum attempts."
+                )
+
+        pending_reports = reportData.getPendingReports(
+            grace_seconds=60
+        )
+
+        for report in pending_reports:
+            report_id = str(report["id"])
+
+            try:
+                generate_project_report.delay(report_id)
+
+                submitted_count += 1
+
+                logger.info(f"Resubmitted report {report_id}.")
+
+            except Exception:
+                submission_failed_count += 1
+
+                logger.exception(
+                    f"Failed to resubmit report {report_id}."
+                )
+
+        logger.info(
+            f"Recovery completed: "
+            f"recovered={recovered_count}, "
+            f"failed={failed_count}, "
+            f"submitted={submitted_count}, "
+            f"submission_failed={submission_failed_count}"
+        )
+
+        return {
+            "recovered": recovered_count,
+            "failed": failed_count,
+            "submitted": submitted_count,
+            "submission_failed": submission_failed_count
+        }
+
+    except Exception:
+        logger.exception("Abandoned report recovery failed.")
         raise
