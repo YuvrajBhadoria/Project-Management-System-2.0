@@ -114,15 +114,20 @@ def getProjectReport(project_id):
     )
 
     return result
-
 def claimReport(report_id):
     query = """
         UPDATE project_reports
         SET status = 'processing',
             attempts = attempts + 1,
-            processing_started_at = NOW()
+            processing_started_at = NOW(),
+            next_attempt_at = NULL
         WHERE id = %s
           AND status = 'pending'
+          AND attempts < 3
+          AND (
+              next_attempt_at IS NULL
+              OR next_attempt_at <= NOW()
+          )
         RETURNING *;
     """
 
@@ -130,7 +135,6 @@ def claimReport(report_id):
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(query, (report_id,))
             return cur.fetchone()
-        
         
 def completeReport(report_id, attempt, result):
     query = """
@@ -204,10 +208,40 @@ def getPendingReports(grace_seconds=60):
         SELECT id, attempts
         FROM project_reports
         WHERE status = 'pending'
-          AND created_at <= NOW() - (%s * INTERVAL '1 second');
+          AND attempts < 3
+          AND (
+              (
+                  next_attempt_at IS NULL
+                  AND created_at <=
+                      NOW() - (%s * INTERVAL '1 second')
+              )
+              OR next_attempt_at <= NOW()
+          );
     """
 
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(query, (grace_seconds,))
             return cur.fetchall()
+        
+        
+def scheduleReportRetry(report_id, attempt, delay_seconds):
+    query = """
+        UPDATE project_reports
+        SET status = 'pending',
+            processing_started_at = NULL,
+            next_attempt_at = NOW() + (%s * INTERVAL '1 second')
+        WHERE id = %s
+          AND status = 'processing'
+          AND attempts = %s
+          AND attempts < 3
+        RETURNING *;
+    """
+
+    with pool.connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                query,
+                (delay_seconds, report_id, attempt)
+            )
+            return cur.fetchone()

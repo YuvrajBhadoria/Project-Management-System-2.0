@@ -6,6 +6,19 @@ from src.data.jobLocks import advisory_lock
 import random
 logger = logging.getLogger(__name__)
 from src.data import taskData, notificationData
+from psycopg import OperationalError
+from psycopg.errors import DeadlockDetected, SerializationFailure
+from psycopg_pool import PoolTimeout
+
+MAX_REPORT_ATTEMPTS = 3
+
+RETRYABLE_REPORT_ERRORS = (
+    OperationalError,
+    DeadlockDetected,
+    SerializationFailure,
+    PoolTimeout,
+)
+
 
 # Define unique lock IDs for different tasks
 OVERDUE_TASKS_LOCK = 1001
@@ -32,8 +45,13 @@ def send_task_assignment_notification(task_id, assigned_user):
     return True
 
 
-@celery_app.task
-def generate_project_report(report_id):
+@celery_app.task(
+    bind=True,
+    acks_late=True,
+    reject_on_worker_lost=True,
+    max_retries=2
+)
+def generate_project_report(self,report_id):
     # Simulate generating a report for the project
     report = reportData.claimReport(report_id)
 
@@ -68,7 +86,9 @@ def generate_project_report(report_id):
     logger.info(f"Generating report for report {report_id}. Attempt: {attempt}")
 
     try:
-
+        if attempt < 3:
+            raise SerializationFailure("Simulated temporary database error")
+        
         generated_report = reportData.getProjectReport(project_id)
 
         if generated_report is None:
@@ -91,27 +111,65 @@ def generate_project_report(report_id):
         
         return generated_report
     
-    except Exception:
-            logger.exception(
-                f"Report {report_id} failed on attempt {attempt}."
-            )
+    except Exception as e:
+
+        logger.exception(
+            f"Report {report_id} failed on attempt {attempt}."
+        )
+
+        if (
+            isinstance(e, RETRYABLE_REPORT_ERRORS)
+            and attempt < MAX_REPORT_ATTEMPTS
+            and self.request.retries < self.max_retries
+        ):
+            delay = min(5 * (2 ** (attempt - 1)), 60)
 
             try:
-                failed_report = reportData.failReport(
+                scheduled_report = reportData.scheduleReportRetry(
                     report_id,
                     attempt,
-                    error_message="Error generating report"
+                    delay
                 )
 
-                if failed_report is None:
-                    logger.warning(
-                        f"Report {report_id}: attempt {attempt} no longer owns the report."
-                    )
-
             except Exception:
-                logger.exception(f"Could not persist failure for report {report_id}.")
+                logger.exception(
+                    f"Could not persist retry state for report {report_id}."
+                )
+
+            else:
+                if scheduled_report is None:
+                    logger.warning(
+                        f"Report {report_id}: retry rejected. "
+                        "Ownership lost or retry limit reached."
+                    )
+                    return None
+
+                logger.info(
+                    f"Retrying report {report_id} in {delay} seconds."
+                )
+
+                raise self.retry(exc=e, countdown=delay)
 
             raise
+
+        try:
+            failed_report = reportData.failReport(
+                report_id,
+                attempt,
+                error_message="Error generating report"
+            )
+
+            if failed_report is None:
+                logger.warning(
+                    f"Report {report_id}: attempt {attempt} lost ownership."
+                )
+
+        except Exception:
+            logger.exception(
+                f"Could not persist failure for report {report_id}."
+            )
+
+        raise
 
 
 
