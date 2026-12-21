@@ -24,3 +24,8 @@ celery_app.conf.beat_schedule = {
         "schedule": 60.0,
     },
 }
+
+celery_app.conf.broker_transport_options = {
+    **celery_app.conf.broker_transport_options,
+    "confirm_publish": True
+}

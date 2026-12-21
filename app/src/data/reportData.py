@@ -2,6 +2,9 @@ from src.data.database import pool
 from psycopg.rows import dict_row
 
 from psycopg.types.json import Jsonb
+from src.data import outboxData
+
+
 def createReport(project_id, requested_by):
 
     query = """
@@ -14,9 +17,22 @@ def createReport(project_id, requested_by):
     """
 
     with pool.connection() as conn:
-        with conn.cursor(row_factory=dict_row) as cur:
-            cur.execute(query, (project_id, requested_by))
-            return cur.fetchone()
+
+        with conn.transaction():
+
+            with conn.cursor(row_factory=dict_row) as cur:
+                cur.execute(query, (project_id, requested_by))
+                report = cur.fetchone()
+
+            outboxData.createEvent(
+                conn,
+                event_type="report.requested",
+                payload={
+                    "report_id": str(report["id"])
+                }
+            )
+
+        return report
         
 def getReportById(report_id):
 
