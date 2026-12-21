@@ -372,3 +372,49 @@ def getTaskById(task_id):
             )
 
             return cursor.fetchone()
+
+def getOverdueTasks(conn):
+
+    query = """
+        SELECT
+            id,
+            project_id,
+            assigned_to,
+            title,
+            due_date,
+            status
+        FROM task_model
+        WHERE due_date < CURRENT_DATE
+        AND status != 'completed'
+        AND archived = FALSE
+        ORDER BY due_date ASC;
+    """
+
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(query)
+        return cur.fetchall()
+
+def getUpcomingTasks(conn):
+
+    query = """
+        SELECT
+            id,
+            project_id,
+            assigned_to,
+            title,
+            due_date,
+            status
+        FROM task_model
+
+        WHERE due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + 1
+        AND status != 'completed'
+        AND archived = FALSE
+        AND assigned_to IS NOT NULL
+
+        ORDER BY due_date ASC;
+    """
+
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(query)
+        return cur.fetchall()
+    
