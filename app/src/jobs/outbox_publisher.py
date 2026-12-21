@@ -2,9 +2,9 @@ import logging
 import time
 
 from kombu import Producer
-from src.jobs import celery_app
 from src.data.database import pool
 from src.data import outboxData
+from src.jobs.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
 

@@ -86,9 +86,6 @@ def generate_project_report(self,report_id):
     logger.info(f"Generating report for report {report_id}. Attempt: {attempt}")
 
     try:
-        if attempt < 3:
-            raise SerializationFailure("Simulated temporary database error")
-        
         generated_report = reportData.getProjectReport(project_id)
 
         if generated_report is None:

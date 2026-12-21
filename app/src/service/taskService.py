@@ -134,8 +134,6 @@ def getProjectTasks(project_id, current_user_id, page, limit, search, status, pr
 
     tasks = taskData.getProjectTasks(
         project_id=project_id,
-        page=page,
-        limit=limit,
         search=search,
         status=status,
         priority=priority
