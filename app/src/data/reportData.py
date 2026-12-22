@@ -220,18 +220,26 @@ def recoverAbandonedReports(lease_seconds=120, max_attempts=3):
             return cur.fetchall()
         
 def getPendingReports(grace_seconds=60):
+
     query = """
-        SELECT id, attempts
-        FROM project_reports
-        WHERE status = 'pending'
-          AND attempts < 3
+        SELECT r.id, r.attempts
+        FROM project_reports r
+        WHERE r.status = 'pending'
+          AND r.attempts < 3
           AND (
               (
-                  next_attempt_at IS NULL
-                  AND created_at <=
+                  r.next_attempt_at IS NULL
+                  AND r.created_at <=
                       NOW() - (%s * INTERVAL '1 second')
               )
-              OR next_attempt_at <= NOW()
+              OR r.next_attempt_at <= NOW()
+          )
+          AND NOT EXISTS (
+              SELECT 1
+              FROM outbox_events e
+              WHERE e.event_type = 'report.requested'
+                AND e.payload->>'report_id' = r.id::text
+                AND e.published_at IS NULL
           );
     """
 
@@ -239,7 +247,6 @@ def getPendingReports(grace_seconds=60):
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(query, (grace_seconds,))
             return cur.fetchall()
-        
         
 def scheduleReportRetry(report_id, attempt, delay_seconds):
     query = """
