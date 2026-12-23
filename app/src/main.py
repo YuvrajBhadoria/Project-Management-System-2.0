@@ -10,7 +10,8 @@ from src.routes import (userRoutes,
                         taskRoutes,
                         commentRoutes,
                         activityRoutes,
-                        reportRoutes)
+                        reportRoutes,
+                        notificationRoute)
 from src.core.nullCache import NullCache
 from src.routes import activityRoutes
 
@@ -54,3 +55,4 @@ app.include_router(taskRoutes.router)
 app.include_router(commentRoutes.router)
 app.include_router(activityRoutes.router)
 app.include_router(reportRoutes.router)
+app.include_router(notificationRoute.router)
