@@ -71,7 +71,6 @@ def createTask(project_id, task, current_user_id  , cache):
 
     result = taskData.createTask(
         project_id=project_id,
-        team_id=project["team_id"],
         title=task.title,
         description=task.description,
         due_date=task.due_date,

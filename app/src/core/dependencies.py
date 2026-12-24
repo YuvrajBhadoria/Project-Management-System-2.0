@@ -1,4 +1,4 @@
-from fastapi import Request, Depends, HTTPException
+from fastapi import Request, Depends, HTTPException,WebSocket, WebSocketException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from ..service import userService as service
 from .security import verify_access_token
@@ -7,26 +7,36 @@ from datetime import datetime
 from src.core.cacheHelpers import cached_lookup
 
 
+ALLOWED_WS_ORIGINS = {
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:8001",
+    "http://127.0.0.1:8001"
+}
+
 bearer_scheme = HTTPBearer()
 
 def get_cache(request: Request):
     return request.app.state.cache
 
-def get_current_user(req: Request):
-
-    token = req.cookies.get("access_token")
+def authenticate_user(token, cache=None,include_expiration=False):
 
     if not token:
         raise HTTPException(401, "Not authenticated")
 
-    user_id = verify_access_token(token)
+    verified = verify_access_token(token,
+                                   include_expiration=include_expiration)
 
-    if user_id is None:
+    if verified is None:
         raise HTTPException(401, "Invalid or expired token")
-
-    # Keep database validation for write operations.
-    cache = get_cache(req) if req.method == "GET" else None
-
+    
+    expiration = None
+    
+    if include_expiration:
+        user_id, expiration = verified
+    else:
+        user_id = verified
+        
     user = cached_lookup(
         cache,
         f"user:{user_id}",
@@ -39,7 +49,6 @@ def get_current_user(req: Request):
     if not user[4]:
         raise HTTPException(403, "Account is inactive")
 
-    # Restore types changed by JSON serialization.
     user = list(user)
 
     user[0] = UUID(str(user[0]))
@@ -47,7 +56,45 @@ def get_current_user(req: Request):
     if isinstance(user[5], str):
         user[5] = datetime.fromisoformat(user[5])
 
-    return tuple(user)
+    user = tuple(user)
+    
+    if include_expiration:
+        return user, expiration
+    
+    return user
+
+
+def get_current_user(req: Request):
+
+    token = req.cookies.get("access_token")
+
+    cache = get_cache(req) if req.method == "GET" else None
+
+    return authenticate_user(token, cache)
 
 
 
+def get_current_websocket_user(websocket: WebSocket):
+
+    origin = websocket.headers.get("origin")
+
+    if origin not in ALLOWED_WS_ORIGINS:
+        raise WebSocketException(
+            code=status.WS_1008_POLICY_VIOLATION
+        )
+
+    token = websocket.cookies.get("access_token")
+  
+    try:
+        user, expiration = authenticate_user(token,
+                                            cache=None,
+                                            include_expiration=True,
+                                            )
+        return user, expiration
+
+    except HTTPException as e:
+
+        raise WebSocketException(
+            code=status.WS_1008_POLICY_VIOLATION,
+            reason=str(e.detail)
+        ) from e

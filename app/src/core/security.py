@@ -41,20 +41,26 @@ def create_access_token(user_id: str):
 
     return token
 
-def verify_access_token(token: str):
+def verify_access_token(token: str,include_expiration=False):
     try: 
         payload = jwt.decode(
                 token,
                 SECRET_KEY,
-                algorithms=[ALGORITHM]
+                algorithms=[ALGORITHM],
+                options ={
+                    "require": ["sub", "exp"],
+                }
             )
         
         user_id = payload.get("sub")
         
         if user_id is None:
             return None
+
+        if include_expiration:
+            return user_id, int(payload["exp"])
         
         return user_id
 
-    except InvalidTokenError:
+    except InvalidTokenError,ValueError,TypeError,OverflowError:
          return None

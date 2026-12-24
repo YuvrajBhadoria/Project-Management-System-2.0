@@ -1,13 +1,8 @@
 from psycopg.rows import dict_row
 from src.data.database import pool
+from src.data import outboxData
 
-def createNotification(
-    conn,
-    task_id,
-    user_id,
-    notification_type,
-    message
-):
+def createNotification(conn, task_id, user_id, notification_type, message):
     query = """
         INSERT INTO notifications (
             task_id,
@@ -29,13 +24,23 @@ def createNotification(
     """
 
     with conn.cursor(row_factory=dict_row) as cur:
-        cur.execute(
-            query,
-            (task_id, user_id, notification_type, message)
-        )
+        cur.execute(query, (task_id, user_id, notification_type, message))
+        notification = cur.fetchone()
 
-        return cur.fetchone()
-    
+        if notification is not None:
+
+            outboxData.createEvent(
+                conn,
+                event_type="notification.created",
+                payload={
+                    "notification_id": str(notification["id"]),
+                    "user_id": str(notification["user_id"]),
+                },
+            )
+
+        return notification
+
+
 def getNotifications(user_id, limit=20, offset=0, unread_only=False):
 
     query = """
@@ -49,12 +54,10 @@ def getNotifications(user_id, limit=20, offset=0, unread_only=False):
 
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
-            cur.execute(
-                query,
-                (user_id, unread_only, limit, offset)
-            )
+            cur.execute(query, (user_id, unread_only, limit, offset))
 
             return cur.fetchall()
+
 
 def getUnreadCount(user_id):
 
@@ -70,7 +73,8 @@ def getUnreadCount(user_id):
             cur.execute(query, (user_id,))
 
             return cur.fetchone()["unread_count"]
-        
+
+
 def markNotificationRead(notification_id, user_id):
 
     query = """
@@ -83,13 +87,10 @@ def markNotificationRead(notification_id, user_id):
 
     with pool.connection() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
-            cur.execute(
-                query,
-                (notification_id, user_id)
-            )
+            cur.execute(query, (notification_id, user_id))
 
             return cur.fetchone()
-        
+
 
 def markAllNotificationsRead(user_id):
 
