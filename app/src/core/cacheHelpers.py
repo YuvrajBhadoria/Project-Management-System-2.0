@@ -4,7 +4,10 @@ from src.cacheX.protocol import CacheXError
 logger = logging.getLogger(__name__)
 
 def safe_get(key,cache):
+    if cache is None:
+        return None
     try:
+        
         return cache.get( key)
     
     except (OSError, EOFError, ValueError,CacheXError) as e:
@@ -12,6 +15,9 @@ def safe_get(key,cache):
         return None
     
 def safe_set(key, value, cache, ttl_ms=None):
+    if cache is None:
+            return None
+    
     try:
         cache.set( key, value, ttl_ms=ttl_ms)
         return True
@@ -20,6 +26,8 @@ def safe_set(key, value, cache, ttl_ms=None):
         return False
 
 def safe_delete(key, cache):
+    if cache is None:
+            return None
     try:
         cache.delete(key)
         return True

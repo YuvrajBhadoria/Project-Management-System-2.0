@@ -1,0 +1,246 @@
+{
+  "mode": "enabled",
+  "base_url": "http://127.0.0.1:8000",
+  "distribution": "equal round robin across four GET endpoints",
+  "endpoint_names": [
+    "Current user",
+    "Task details",
+    "Project tasks",
+    "Notifications"
+  ],
+  "workloads": [
+    [
+      1,
+      1000
+    ],
+    [
+      10,
+      5000
+    ],
+    [
+      50,
+      10000
+    ],
+    [
+      100,
+      20000
+    ]
+  ],
+  "repeat": 1,
+  "warmup": 100,
+  "timeout": 10,
+  "runs": [
+    {
+      "clients": 1,
+      "requests": 1000,
+      "successful": 1000,
+      "failed": 0,
+      "duration_seconds": 4.67,
+      "successful_rps": 214.12,
+      "attempted_rps": 214.12,
+      "error_rate_pct": 0.0,
+      "mean_ms": 4.668,
+      "p50_ms": 4.196,
+      "p95_ms": 7.274,
+      "p99_ms": 8.83,
+      "endpoints": {
+        "Current user": {
+          "successful": 250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 4.273,
+          "p50_ms": 3.794,
+          "p95_ms": 6.461,
+          "p99_ms": 7.745
+        },
+        "Task details": {
+          "successful": 250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 4.732,
+          "p50_ms": 4.157,
+          "p95_ms": 7.349,
+          "p99_ms": 9.061
+        },
+        "Project tasks": {
+          "successful": 250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 4.994,
+          "p50_ms": 4.367,
+          "p95_ms": 7.758,
+          "p99_ms": 9.203
+        },
+        "Notifications": {
+          "successful": 250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 4.673,
+          "p50_ms": 4.212,
+          "p95_ms": 6.912,
+          "p99_ms": 8.089
+        }
+      },
+      "repeat": 1
+    },
+    {
+      "clients": 10,
+      "requests": 5000,
+      "successful": 5000,
+      "failed": 0,
+      "duration_seconds": 11.216,
+      "successful_rps": 445.78,
+      "attempted_rps": 445.78,
+      "error_rate_pct": 0.0,
+      "mean_ms": 21.893,
+      "p50_ms": 21.671,
+      "p95_ms": 33.428,
+      "p99_ms": 42.469,
+      "endpoints": {
+        "Current user": {
+          "successful": 1250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 20.114,
+          "p50_ms": 20.389,
+          "p95_ms": 30.459,
+          "p99_ms": 38.762
+        },
+        "Task details": {
+          "successful": 1250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 22.247,
+          "p50_ms": 21.812,
+          "p95_ms": 33.465,
+          "p99_ms": 45.593
+        },
+        "Project tasks": {
+          "successful": 1250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 24.03,
+          "p50_ms": 24.198,
+          "p95_ms": 36.554,
+          "p99_ms": 46.445
+        },
+        "Notifications": {
+          "successful": 1250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 21.183,
+          "p50_ms": 20.86,
+          "p95_ms": 32.545,
+          "p99_ms": 39.452
+        }
+      },
+      "repeat": 1
+    },
+    {
+      "clients": 50,
+      "requests": 10000,
+      "successful": 10000,
+      "failed": 0,
+      "duration_seconds": 28.415,
+      "successful_rps": 351.93,
+      "attempted_rps": 351.93,
+      "error_rate_pct": 0.0,
+      "mean_ms": 134.508,
+      "p50_ms": 93.149,
+      "p95_ms": 393.482,
+      "p99_ms": 609.785,
+      "endpoints": {
+        "Current user": {
+          "successful": 2500,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 132.067,
+          "p50_ms": 90.6,
+          "p95_ms": 392.467,
+          "p99_ms": 602.447
+        },
+        "Task details": {
+          "successful": 2500,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 136.69,
+          "p50_ms": 96.304,
+          "p95_ms": 393.929,
+          "p99_ms": 597.891
+        },
+        "Project tasks": {
+          "successful": 2500,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 136.764,
+          "p50_ms": 93.115,
+          "p95_ms": 402.754,
+          "p99_ms": 657.067
+        },
+        "Notifications": {
+          "successful": 2500,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 132.513,
+          "p50_ms": 92.827,
+          "p95_ms": 386.268,
+          "p99_ms": 602.148
+        }
+      },
+      "repeat": 1
+    },
+    {
+      "clients": 100,
+      "requests": 20000,
+      "successful": 20000,
+      "failed": 0,
+      "duration_seconds": 65.231,
+      "successful_rps": 306.6,
+      "attempted_rps": 306.6,
+      "error_rate_pct": 0.0,
+      "mean_ms": 316.413,
+      "p50_ms": 203.449,
+      "p95_ms": 985.204,
+      "p99_ms": 1727.258,
+      "endpoints": {
+        "Current user": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 314.91,
+          "p50_ms": 207.267,
+          "p95_ms": 969.582,
+          "p99_ms": 1663.107
+        },
+        "Task details": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 316.811,
+          "p50_ms": 205.54,
+          "p95_ms": 987.199,
+          "p99_ms": 1690.101
+        },
+        "Project tasks": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 318.216,
+          "p50_ms": 199.207,
+          "p95_ms": 997.189,
+          "p99_ms": 1808.571
+        },
+        "Notifications": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 315.714,
+          "p50_ms": 202.291,
+          "p95_ms": 985.585,
+          "p99_ms": 1707.119
+        }
+      },
+      "repeat": 1
+    }
+  ]
+}

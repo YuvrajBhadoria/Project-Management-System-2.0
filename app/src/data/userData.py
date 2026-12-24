@@ -105,3 +105,14 @@ def getUserByUsername(username):
             if row is None:
                 return None
             return row
+
+def getUserByIdForMe(user_id):
+    with pool.connection() as conn:
+        return conn.execute(
+            """
+            SELECT id, username, email, is_active, created_at
+            FROM users
+            WHERE id = %s
+            """,
+            (user_id,)
+        ).fetchone()

@@ -1,5 +1,18 @@
+import os
+
+from dotenv import load_dotenv
 from psycopg_pool import ConnectionPool
 
-DATABASE_URL = "postgresql://postgres:Password4242@localhost:5432/TaskFlow"
+load_dotenv()
 
-pool = ConnectionPool(conninfo=DATABASE_URL, min_size=1, max_size=10, open=False)
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is not configured")
+
+pool = ConnectionPool(
+    conninfo=DATABASE_URL,
+    min_size=1,
+    max_size=10,
+    open=False
+)

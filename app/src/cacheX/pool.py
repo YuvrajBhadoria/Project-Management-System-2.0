@@ -134,6 +134,9 @@ class ConnectionPool:
     def ttl(self, key):
         return self.execute("pttl", key)
     
+    def incr(self, key, ttl_ms):
+        return self.execute("incr", key, str(ttl_ms))
+    
     def close(self):
         with self.condition:
             self.closed = True

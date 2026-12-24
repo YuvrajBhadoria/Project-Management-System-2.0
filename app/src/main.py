@@ -20,7 +20,7 @@ from src.routes import activityRoutes
 from contextlib import suppress
 from src.jobs.notification_consumer import consume_notifications
 import asyncio
-
+from src.core.rateLimiter import rate_limit_middleware
 
 import logging
 
@@ -66,6 +66,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+app.middleware("http")(rate_limit_middleware)
 
 app.include_router(userRoutes.router)
 app.include_router(organizationRoutes.router)

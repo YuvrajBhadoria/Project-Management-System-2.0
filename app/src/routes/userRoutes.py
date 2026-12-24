@@ -66,6 +66,9 @@ def logout(response: Response):
 
     return {"message": "Logged out successfully"}
 
+@router.get("/users/me")
+def getMe(current_user=Depends(get_current_user)):
+    return service.getMe(current_user[0])
 
 @router.get("/health", dependencies=[Depends(get_current_user)])
 def health():

@@ -14,7 +14,7 @@ class TaskUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=150)
     description: str | None = None
     due_date: date | None = None
-    priority: str
+    priority: str | None = None
 
 
 class TaskAssign(BaseModel):

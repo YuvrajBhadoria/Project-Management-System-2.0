@@ -1,8 +1,16 @@
 from celery import Celery
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 celery_app = Celery(
     "taskflow",
-    broker="amqp://guest:guest@localhost:5672//",
+    broker=os.getenv(
+    "RABBITMQ_URL",
+    "amqp://guest:guest@127.0.0.1:5672//"
+    ),
     backend="rpc://",
     include=["src.jobs.tasks",
               "src.jobs.workerLifecycle"]

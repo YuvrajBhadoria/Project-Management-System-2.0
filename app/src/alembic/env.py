@@ -2,7 +2,7 @@
 import os
 
 from logging.config import fileConfig
-
+from sqlalchemy.engine import make_url
 from alembic import context
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
@@ -29,9 +29,15 @@ if not database_url:
 
 # Set database URL for Alembic
 # Escape percent signs for ConfigParser
+migration_url = make_url(database_url).set(
+    drivername="postgresql+psycopg"
+)
+
 config.set_main_option(
     "sqlalchemy.url",
-    database_url.replace("%", "%%")
+    migration_url.render_as_string(
+        hide_password=False
+    ).replace("%", "%%")
 )
 
 
