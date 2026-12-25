@@ -214,6 +214,55 @@ Local task-detail endpoint benchmark, cache disabled vs. enabled:
 
 Cache-enabled throughput improved in all four measured configurations. Tail latency improved at 1 and 10 clients but increased at 50 and 100 clients. These are local development measurements, not production throughput or SLA guarantees. They predate the final Nginx deployment and should not be presented as a load-balanced benchmark.
 
+### Horizontal Scaling Benchmark — Nginx Load Balancing
+
+To evaluate horizontal scaling, TaskFlow was benchmarked with one
+FastAPI instance and two FastAPI instances behind Nginx.
+
+Both configurations shared the same PostgreSQL, CacheX and RabbitMQ
+infrastructure and ran on the same machine.
+
+#### Benchmark Configuration
+
+- **Architecture:** Docker Compose + Nginx
+- **Load balancing:** Round-robin
+- **Caching:** Enabled
+- **Rate limiting:** Temporarily disabled for benchmarking
+- **Workload:** Authenticated read-only API requests
+- **Total measured requests:** 112,000
+
+#### Benchmark Results
+
+| Concurrent Clients | Requests | Single RPS | Dual RPS | Speedup | Single p95 (ms) | Dual p95 (ms) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1,000 | 166.31 | 168.53 | 1.01x | 10.31 | 8.78 |
+| 10 | 5,000 | 383.93 | 612.28 | 1.59x | 36.29 | 38.29 |
+| 50 | 10,000 | 343.44 | 446.15 | 1.30x | 213.54 | 307.85 |
+| 100 | 20,000 | 210.06 | 406.67 | 1.94x | 1437.96 | 690.55 |
+| 200 | 20,000 | 254.22 | 347.63 | 1.37x | 2228.45 | 1633.46 |
+
+#### Key Achievements
+
+- Achieved up to **1.94x throughput improvement** through horizontal scaling.
+- Reached a peak throughput of **612.28 requests per second**.
+- Reduced p95 latency by **52%** at 100 concurrent clients.
+- Achieved **96.8% of ideal two-replica linear scaling** at 100 clients.
+- Improved throughput across all tested concurrency levels.
+- Verified request distribution and API instance failover through Nginx.
+
+#### Analysis
+
+Horizontal scaling significantly improved throughput, especially under
+higher concurrent workloads. However, improvements were not consistently
+linear, and p95 latency increased at 10 and 50 concurrent clients.
+
+Both API instances share physical hardware and backend infrastructure.
+Potential bottlenecks include CPU contention, database connection pools,
+CacheX processing capacity and network overhead.
+
+These results represent local, single-run benchmarks rather than
+production capacity guarantees.
+
 ## Testing
 
 Development testing includes unit tests for auth, services, caching, scheduled jobs and WebSockets; database integration tests; and isolated end-to-end tests with separate PostgreSQL database and RabbitMQ vhost.

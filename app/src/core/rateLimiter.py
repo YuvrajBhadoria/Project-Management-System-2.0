@@ -1,6 +1,6 @@
 import logging
 from uuid import UUID
-
+import os
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
@@ -59,6 +59,9 @@ async def safe_incr(cache, key, ttl_ms):
 
 async def rate_limit_middleware(request: Request, call_next):
 
+    if os.getenv("RATE_LIMIT_ENABLED", "true").lower() == "false":
+        return await call_next(request)
+    
     cache = getattr(request.app.state, "cache", None)
 
     identifier = get_client_identifier(request)

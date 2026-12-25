@@ -1,0 +1,329 @@
+{
+  "mode": "dual",
+  "base_url": "http://127.0.0.1:8000",
+  "distribution": "equal round robin across four GET endpoints",
+  "endpoint_names": [
+    "Current user",
+    "Task details",
+    "Project tasks",
+    "Notifications"
+  ],
+  "resource_signature": "111aaf548bb2eb35e48ddd2b6e8e9aeda0b4bc720165e06f1f5ceb776189d8a5",
+  "workloads": [
+    [
+      1,
+      1000
+    ],
+    [
+      10,
+      5000
+    ],
+    [
+      50,
+      10000
+    ],
+    [
+      100,
+      20000
+    ],
+    [
+      200,
+      20000
+    ]
+  ],
+  "repeat": 1,
+  "warmup": 200,
+  "timeout": 10,
+  "runs": [
+    {
+      "clients": 1,
+      "requests": 1000,
+      "successful": 1000,
+      "failed": 0,
+      "duration_seconds": 5.934,
+      "successful_rps": 168.53,
+      "attempted_rps": 168.53,
+      "error_rate_pct": 0.0,
+      "mean_ms": 5.923,
+      "p50_ms": 5.504,
+      "p95_ms": 8.779,
+      "p99_ms": 10.256,
+      "endpoints": {
+        "Current user": {
+          "successful": 250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 5.522,
+          "p50_ms": 5.16,
+          "p95_ms": 8.409,
+          "p99_ms": 9.171
+        },
+        "Task details": {
+          "successful": 250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 5.883,
+          "p50_ms": 5.51,
+          "p95_ms": 8.765,
+          "p99_ms": 9.9
+        },
+        "Project tasks": {
+          "successful": 250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 6.224,
+          "p50_ms": 5.768,
+          "p95_ms": 9.373,
+          "p99_ms": 11.209
+        },
+        "Notifications": {
+          "successful": 250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 6.064,
+          "p50_ms": 5.634,
+          "p95_ms": 8.836,
+          "p99_ms": 10.152
+        }
+      },
+      "upstreams": {
+        "172.30.240.3:8000": 500,
+        "172.30.240.2:8000": 500
+      },
+      "repeat": 1,
+      "topology_ok": true
+    },
+    {
+      "clients": 10,
+      "requests": 5000,
+      "successful": 5000,
+      "failed": 0,
+      "duration_seconds": 8.166,
+      "successful_rps": 612.28,
+      "attempted_rps": 612.28,
+      "error_rate_pct": 0.0,
+      "mean_ms": 14.769,
+      "p50_ms": 10.56,
+      "p95_ms": 38.291,
+      "p99_ms": 65.726,
+      "endpoints": {
+        "Current user": {
+          "successful": 1250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 13.728,
+          "p50_ms": 9.911,
+          "p95_ms": 36.975,
+          "p99_ms": 66.256
+        },
+        "Task details": {
+          "successful": 1250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 15.849,
+          "p50_ms": 10.941,
+          "p95_ms": 42.835,
+          "p99_ms": 76.885
+        },
+        "Project tasks": {
+          "successful": 1250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 14.381,
+          "p50_ms": 10.76,
+          "p95_ms": 34.72,
+          "p99_ms": 62.103
+        },
+        "Notifications": {
+          "successful": 1250,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 15.117,
+          "p50_ms": 10.853,
+          "p95_ms": 38.688,
+          "p99_ms": 61.678
+        }
+      },
+      "upstreams": {
+        "172.30.240.3:8000": 2500,
+        "172.30.240.2:8000": 2500
+      },
+      "repeat": 1,
+      "topology_ok": true
+    },
+    {
+      "clients": 50,
+      "requests": 10000,
+      "successful": 10000,
+      "failed": 0,
+      "duration_seconds": 22.414,
+      "successful_rps": 446.15,
+      "attempted_rps": 446.15,
+      "error_rate_pct": 0.0,
+      "mean_ms": 108.104,
+      "p50_ms": 75.95,
+      "p95_ms": 307.854,
+      "p99_ms": 472.551,
+      "endpoints": {
+        "Current user": {
+          "successful": 2500,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 107.264,
+          "p50_ms": 77.951,
+          "p95_ms": 306.832,
+          "p99_ms": 451.129
+        },
+        "Task details": {
+          "successful": 2500,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 107.531,
+          "p50_ms": 75.722,
+          "p95_ms": 302.423,
+          "p99_ms": 454.149
+        },
+        "Project tasks": {
+          "successful": 2500,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 108.752,
+          "p50_ms": 76.194,
+          "p95_ms": 312.642,
+          "p99_ms": 484.641
+        },
+        "Notifications": {
+          "successful": 2500,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 108.87,
+          "p50_ms": 74.524,
+          "p95_ms": 319.293,
+          "p99_ms": 501.025
+        }
+      },
+      "upstreams": {
+        "172.30.240.2:8000": 5000,
+        "172.30.240.3:8000": 5000
+      },
+      "repeat": 1,
+      "topology_ok": true
+    },
+    {
+      "clients": 100,
+      "requests": 20000,
+      "successful": 20000,
+      "failed": 0,
+      "duration_seconds": 49.18,
+      "successful_rps": 406.67,
+      "attempted_rps": 406.67,
+      "error_rate_pct": 0.0,
+      "mean_ms": 237.999,
+      "p50_ms": 167.854,
+      "p95_ms": 690.554,
+      "p99_ms": 1077.363,
+      "endpoints": {
+        "Current user": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 236.933,
+          "p50_ms": 166.199,
+          "p95_ms": 686.194,
+          "p99_ms": 1026.974
+        },
+        "Task details": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 237.67,
+          "p50_ms": 171.475,
+          "p95_ms": 687.5,
+          "p99_ms": 1074.238
+        },
+        "Project tasks": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 239.83,
+          "p50_ms": 164.942,
+          "p95_ms": 704.493,
+          "p99_ms": 1135.485
+        },
+        "Notifications": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 237.56,
+          "p50_ms": 169.134,
+          "p95_ms": 681.202,
+          "p99_ms": 1040.9
+        }
+      },
+      "upstreams": {
+        "172.30.240.3:8000": 10000,
+        "172.30.240.2:8000": 10000
+      },
+      "repeat": 1,
+      "topology_ok": true
+    },
+    {
+      "clients": 200,
+      "requests": 20000,
+      "successful": 20000,
+      "failed": 0,
+      "duration_seconds": 57.533,
+      "successful_rps": 347.63,
+      "attempted_rps": 347.63,
+      "error_rate_pct": 0.0,
+      "mean_ms": 549.561,
+      "p50_ms": 380.457,
+      "p95_ms": 1633.463,
+      "p99_ms": 2542.333,
+      "endpoints": {
+        "Current user": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 547.084,
+          "p50_ms": 379.976,
+          "p95_ms": 1610.861,
+          "p99_ms": 2564.619
+        },
+        "Task details": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 551.098,
+          "p50_ms": 381.133,
+          "p95_ms": 1629.546,
+          "p99_ms": 2484.724
+        },
+        "Project tasks": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 551.751,
+          "p50_ms": 379.254,
+          "p95_ms": 1672.538,
+          "p99_ms": 2514.437
+        },
+        "Notifications": {
+          "successful": 5000,
+          "failed": 0,
+          "errors": {},
+          "mean_ms": 548.313,
+          "p50_ms": 381.078,
+          "p95_ms": 1634.291,
+          "p99_ms": 2548.672
+        }
+      },
+      "upstreams": {
+        "172.30.240.3:8000": 10000,
+        "172.30.240.2:8000": 10000
+      },
+      "repeat": 1,
+      "topology_ok": true
+    }
+  ]
+}
