@@ -21,7 +21,7 @@ depends_on: Union[str, Sequence[str], None] = None
 from alembic import op
 
 revision = "a94b254ea65d"
-down_revision = "7149bcd83c45"
+down_revision = "02a0b0000002"
 branch_labels = None
 depends_on = None
 

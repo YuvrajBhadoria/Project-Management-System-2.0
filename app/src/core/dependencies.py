@@ -73,26 +73,40 @@ def get_current_user(req: Request):
     return authenticate_user(token, cache)
 
 
-
 def get_current_websocket_user(websocket: WebSocket):
 
     origin = websocket.headers.get("origin")
 
+    print(f"[WS] Origin: {origin}", flush=True)
+
     if origin not in ALLOWED_WS_ORIGINS:
+        print("[WS] Rejected: Origin not allowed", flush=True)
+
         raise WebSocketException(
             code=status.WS_1008_POLICY_VIOLATION
         )
 
     token = websocket.cookies.get("access_token")
-  
+
+    print(f"[WS] Cookie present: {bool(token)}", flush=True)
+
     try:
-        user, expiration = authenticate_user(token,
-                                            cache=None,
-                                            include_expiration=True,
-                                            )
+        user, expiration = authenticate_user(
+            token,
+            cache=None,
+            include_expiration=True,
+        )
+
+        print("[WS] Authentication successful", flush=True)
+
         return user, expiration
 
     except HTTPException as e:
+
+        print(
+            f"[WS] Authentication failed: {e.detail}",
+            flush=True
+        )
 
         raise WebSocketException(
             code=status.WS_1008_POLICY_VIOLATION,
