@@ -267,4 +267,4 @@ For public deployment, additional work would include TLS, managed secret handlin
 
 ## Author
 
-Yuvraj Singh — [GitHub](https://github.com/YuvrajBhadoria)
+Yuvraj Bhadoria — [GitHub](https://github.com/YuvrajBhadoria)
